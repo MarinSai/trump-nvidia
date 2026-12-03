@@ -1,0 +1,215 @@
+<script>
+  import D from './data.json';
+  import { T, dec } from './textes.js';
+
+  /* ------------------------------------------------------------------
+     Données : valeur minimale et maximale de la position (millions de dollars)
+     et cours de clôture, jour de bourse par jour de bourse.
+     ------------------------------------------------------------------ */
+  const jour = (s) => new Date(s + 'T12:00:00Z');
+  const P = D.serie.map(([d, lo, hi, c]) => ({ d, t: jour(d).getTime(), lo, hi, c }));
+  const DERNIERE = D.derniere; // dernière transaction déclarée
+  const T0 = jour('2024-12-20').getTime(), T1 = jour('2026-12-10').getTime();
+  const YMAX = 100;
+
+  // événements annotés : r = rangée d'étiquette (0 en haut), a = épisode Huang (rouge gras), ac = rouge simple
+  const EVTS = [
+    { d: '2025-05-13', r: 0 },
+    { d: '2025-08-11', r: 1 },
+    { d: '2025-12-08', r: 2 },
+    { d: '2026-05-18', r: 0 },
+    { d: '2026-11-12', r: 2, a: 1 },
+    { d: '2026-11-17', r: 1, ac: 1 },
+    { d: '2026-11-23', r: 0, a: 1 }
+  ].map((e, i) => ({ ...e, i, t: jour(e.d).getTime(), l: T.evts[i] }));
+
+  const dateLongue = (s) => { const x = jour(s); return T.date(x.getUTCDate(), T.mois[x.getUTCMonth()], x.getUTCFullYear()); };
+
+  let cw = 0;
+  let survol = null; // indice du jour survolé, null = dernier jour
+  $: etroit = cw > 0 && cw < 600;
+  $: W = cw || 700;
+  $: H = Math.round(etroit ? W * 1.05 : W * 0.56);
+  $: m = { l: etroit ? 28 : 36, r: etroit ? 6 : 10, t: etroit ? 46 : 66, b: 26 };
+  $: X = (t) => m.l + ((t - T0) / (T1 - T0)) * (W - m.l - m.r);
+  $: Y = (v) => H - m.b - (v / YMAX) * (H - m.t - m.b);
+
+  $: haut = P.map((p) => `${X(p.t).toFixed(1)},${Y(p.hi).toFixed(1)}`).join(' ');
+  $: bas = P.map((p) => `${X(p.t).toFixed(1)},${Y(p.lo).toFixed(1)}`).reverse().join(' ');
+  $: xDer = X(jour(DERNIERE).getTime());
+  $: xFin = X(P[P.length - 1].t);
+
+  $: grille = etroit ? [0, 25, 50, 75, 100] : [0, 20, 40, 60, 80, 100];
+  $: reperes = (etroit ? ['2025-01-01', '2025-07-01', '2026-01-01', '2026-07-01'] : ['2025-01-01', '2025-04-01', '2025-07-01', '2025-10-01', '2026-01-01', '2026-04-01', '2026-07-01', '2026-10-01'])
+    .map((s) => { const x = jour(s); return { x: X(x.getTime()), l: x.getUTCMonth() === 0 ? String(x.getUTCFullYear()) : T.moisCourts[x.getUTCMonth()] }; });
+
+  // rangées d'étiquettes au-dessus du graphique
+  $: rangY = etroit ? [12, 12, 30] : [12, 30, 48];
+  $: evts = EVTS.filter((e) => !etroit || e.a).map((e) => {
+    const x = X(e.t);
+    const fin = x > W * 0.7;
+    const r = etroit ? (e.i === 6 ? 0 : 2) : e.r;
+    return { ...e, x, y: rangY[r], fin, txt: etroit ? T.evtsCourts[e.i] : e.l };
+  });
+
+  $: ancres = D.ancres.map(([d, lo, hi]) => ({ x: X(jour(d).getTime()), y0: Y(lo), y1: Y(hi) }));
+
+  // encadré « fin 2024 » : texte dans le vide en haut à gauche, filet coudé vers la barre
+  $: note = { x: X(jour('2025-02-10').getTime()), y: Y(etroit ? 40 : 34) };
+
+  $: k = survol == null ? P.length - 1 : survol;
+  $: p = P[k];
+  $: xS = X(p.t);
+
+  function bouger(ev) {
+    const r = ev.currentTarget.getBoundingClientRect();
+    const px = ((ev.clientX - r.left) / r.width) * W;
+    const t = T0 + ((px - m.l) / (W - m.l - m.r)) * (T1 - T0);
+    let best = 0, bd = Infinity;
+    for (let i = 0; i < P.length; i++) { const dd = Math.abs(P[i].t - t); if (dd < bd) { bd = dd; best = i; } }
+    survol = best;
+  }
+  const quitter = () => (survol = null);
+</script>
+
+<div class="bloc">
+  <div class="tete">
+    <h1>{T.titre}</h1>
+    <p class="chapo">{T.chapo}</p>
+  </div>
+
+  <ul class="cle" aria-label="Clé de lecture">
+    <li><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><rect x="1.5" y="1.5" width="15" height="11" rx="2" fill="rgba(221,32,60,.15)" stroke="#dd203c" stroke-width="1.3"/></svg>{T.cle[0]}</li>
+    <li><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><path d="M5 1.5h8M9 1.5v11M5 12.5h8" stroke="#141414" stroke-width="1.4" fill="none"/></svg>{T.cle[1]}</li>
+    <li><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><defs><pattern id="cleh" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="4" stroke="#8a8a8f" stroke-width="1.2"/></pattern></defs><rect x="1" y="1" width="16" height="12" rx="2" fill="url(#cleh)"/></svg>{T.cle[2]}</li>
+  </ul>
+
+  <div class="repere" aria-live="polite">
+    <div class="quand">
+      <span class="jour">{dateLongue(p.d)}</span>
+      <span class="net">{T.fourchette(dec(p.lo), dec(p.hi))}</span>
+    </div>
+    <p class="suppose" class:cache={p.d <= DERNIERE}>{T.suppose}</p>
+  </div>
+
+  <div class="scene" bind:clientWidth={cw}>
+    <svg width={W} height={H} viewBox="0 0 {W} {H}" role="img" aria-label={T.aria}>
+      <defs>
+        <pattern id="hachures" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#8a8a8f" stroke-width="1" opacity=".55"/></pattern>
+      </defs>
+
+      <!-- grille et axes -->
+      {#each grille as v}
+        <line x1={m.l} x2={W - m.r} y1={Y(v)} y2={Y(v)} class="grille" class:zero={v === 0} />
+        <text x={m.l - 6} y={Y(v) + 4} class="axe" text-anchor="end">{v}</text>
+      {/each}
+      <text x={m.l - 6} y={Y(YMAX) - 10} class="axe" text-anchor="start" dx={-(m.l - 6)}>{T.unite}</text>
+      {#each reperes as r}
+        <line x1={r.x} x2={r.x} y1={H - m.b} y2={H - m.b + 4} class="tic" />
+        <text x={r.x} y={H - m.b + 18} class="axe" text-anchor="middle">{r.l}</text>
+      {/each}
+
+      <!-- période sans transactions déclarées -->
+      <rect x={xDer} y={m.t} width={Math.max(0, xFin - xDer)} height={H - m.t - m.b} fill="url(#hachures)" />
+
+      <!-- événements -->
+      {#each evts as e}
+        <line x1={e.x} x2={e.x} y1={e.y + 5} y2={H - m.b} class="evt" class:huang={e.a || e.ac} class:plein={e.a} />
+        <text x={e.x + (e.fin ? -4 : 4)} y={e.y} text-anchor={e.fin ? 'end' : 'start'} class="evt-txt" class:huang={e.a || e.ac} class:fort={e.a}>{e.txt}</text>
+      {/each}
+
+      <!-- fourchette -->
+      <polygon points="{haut} {bas}" class="aire" />
+      <polyline points={haut} class="bord" />
+      <polyline points={bas} class="bord" />
+
+      <!-- valeurs déclarées au 31 décembre -->
+      {#each ancres as a}
+        <path d="M{a.x - 5},{a.y1}h10M{a.x},{a.y1}V{a.y0}M{a.x - 5},{a.y0}h10" class="ancre" />
+      {/each}
+      {#if !etroit}
+        <text x={ancres[1].x + 8} y={ancres[1].y0 + 4} class="note-texte">{T.fin2025}</text>
+      {/if}
+
+      <!-- encadré fin 2024 -->
+      <polyline points="{note.x - 6},{note.y - 4} {ancres[0].x},{note.y - 4} {ancres[0].x},{ancres[0].y1 - 4}" class="filet fond" />
+      <polyline points="{note.x - 6},{note.y - 4} {ancres[0].x},{note.y - 4} {ancres[0].x},{ancres[0].y1 - 4}" class="filet" />
+      <circle cx={ancres[0].x} cy={ancres[0].y1 - 4} r="2.3" class="bout" />
+      <text x={note.x} y={note.y - 12} class="note-titre">{T.fin2024[0]}</text>
+      <text x={note.x} y={note.y + 4} class="note-chiffre">{T.fin2024[1]}</text>
+      <text x={note.x} y={note.y + 19} class="note-texte">{T.fin2024[2]}</text>
+
+      <!-- curseur -->
+      <line x1={xS} x2={xS} y1={m.t} y2={H - m.b} class="curseur" />
+      <circle cx={xS} cy={Y(p.hi)} r="4" class="pt" />
+      <circle cx={xS} cy={Y(p.lo)} r="4" class="pt" />
+
+      <rect x={m.l} y={m.t} width={W - m.l - m.r} height={H - m.t - m.b} fill="transparent" class="zone"
+            on:pointermove={bouger} on:pointerdown={bouger} on:pointerleave={quitter} />
+    </svg>
+  </div>
+
+  <div class="source">
+    <p>{T.methode}</p>
+    <p>{T.source}</p>
+  </div>
+</div>
+
+<style>
+  .bloc{max-width:1040px;margin:0 auto;padding:6px var(--marge) 10px;display:flex;flex-direction:column;gap:14px}
+  .tete{display:flex;flex-direction:column;gap:6px}
+  h1{font-family:var(--titre);font-weight:700;font-size:clamp(21px,3.3vw,28px);line-height:1.16;text-wrap:balance}
+  .chapo{font-size:15px;line-height:1.4;color:var(--gris);max-width:70ch}
+
+  .cle{list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;line-height:1.3;color:#3b3b40}
+  .cle li{display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .cle svg{flex:none;display:block}
+
+  .repere{display:flex;flex-direction:column;gap:2px;margin-bottom:-6px;min-height:52px}
+  .quand{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+  .jour{font-family:var(--titre);font-weight:700;font-size:22px;line-height:1.2}
+  .net{font-size:14.5px;font-weight:600;color:var(--rouge);font-variant-numeric:tabular-nums}
+  .suppose{font-size:12px;line-height:1.35;color:var(--gris)}
+  .suppose.cache{visibility:hidden}
+
+  .scene{position:relative;line-height:0}
+  .scene svg{display:block;width:100%;height:auto;overflow:visible}
+  .zone{cursor:crosshair;touch-action:pan-y}
+
+  .grille{stroke:var(--filet);stroke-width:1}
+  .grille.zero{stroke:#9a9a9e}
+  .tic{stroke:#9a9a9e}
+  .axe{font-family:var(--texte);font-size:11.5px;fill:#6e6e73;font-variant-numeric:tabular-nums}
+
+  .aire{fill:rgba(221,32,60,.15)}
+  .bord{fill:none;stroke:var(--rouge);stroke-width:1.6;stroke-linejoin:round}
+
+  .evt{stroke:#6e6e73;stroke-width:1;stroke-dasharray:2 3}
+  .evt.huang{stroke:var(--rouge-sombre)}
+  .evt.plein{stroke-dasharray:none}
+  .evt-txt{font-family:var(--texte);font-size:12px;fill:#3b3b40}
+  .evt-txt.huang{fill:var(--rouge-sombre)}
+  .evt-txt.fort{font-family:var(--titre);font-weight:700;font-size:13px}
+
+  .ancre{fill:none;stroke:var(--encre);stroke-width:1.6}
+  .filet{fill:none;stroke:#141414;stroke-width:.8;stroke-linejoin:round}
+  .filet.fond{stroke:#fff;stroke-opacity:.85;stroke-width:3}
+  .bout{fill:#141414;stroke:#fff;stroke-width:1.2}
+  .note-titre{font-family:var(--titre);font-weight:700;font-size:14px;fill:var(--encre);paint-order:stroke;stroke:#fff;stroke-width:3;stroke-linejoin:round}
+  .note-chiffre{font-family:var(--texte);font-weight:600;font-size:13px;fill:var(--rouge);paint-order:stroke;stroke:#fff;stroke-width:3;stroke-linejoin:round}
+  .note-texte{font-family:var(--texte);font-size:12px;fill:#3b3b40;paint-order:stroke;stroke:#fff;stroke-width:3;stroke-linejoin:round}
+
+  .curseur{stroke:#141414;stroke-width:1;opacity:.55;pointer-events:none}
+  .pt{fill:#fff;stroke:var(--rouge);stroke-width:2;pointer-events:none}
+
+  .source{font-size:12px;line-height:1.45;color:var(--gris);border-top:1px solid var(--filet);padding-top:10px;display:flex;flex-direction:column;gap:4px}
+
+  @media (max-width:600px){
+    .bloc{gap:12px}
+    .chapo{font-size:14px}
+    .cle{gap:5px 14px;font-size:12px}
+    .jour{font-size:20px}
+    .net{font-size:13.5px}
+    .repere{min-height:64px}
+  }
+</style>

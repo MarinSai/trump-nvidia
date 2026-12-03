@@ -1,0 +1,109 @@
+date,type,montant_min,montant_max,compte,source,remarque
+2025-01-29,achat,1000001,5000000,7,278e annuel 2025 p. 592 ligne 6436,
+2025-02-03,achat,100001,250000,7,278e annuel 2025 p. 593 ligne 6470,
+2025-02-05,achat,50001,100000,7,278e annuel 2025 p. 607 ligne 6903,
+2025-02-06,vente,1001,15000,7,278e annuel 2025 p. 674 ligne 8970,
+2025-02-10,achat,1001,15000,8,278e annuel 2025 p. 767 ligne 1529,
+2025-02-13,achat,1001,15000,8,278e annuel 2025 p. 767 ligne 1531,
+2025-02-24,achat,100001,250000,7,278e annuel 2025 p. 594 ligne 6501,
+2025-02-26,achat,1001,15000,8,278e annuel 2025 p. 767 ligne 1526,
+2025-03-05,achat,15001,50000,8,278e annuel 2025 p. 718 ligne 9,
+2025-03-05,achat,50001,100000,7,278e annuel 2025 p. 606 ligne 6866,
+2025-03-05,achat,50001,100000,8,278e annuel 2025 p. 766 ligne 1500,
+2025-04-03,vente,1001,15000,8,278e annuel 2025 p. 758 ligne 1259,
+2025-04-04,achat,50001,100000,7,278e annuel 2025 p. 613 ligne 7072,
+2025-04-08,achat,100001,250000,7,278e annuel 2025 p. 595 ligne 6505,
+2025-04-10,achat,100001,250000,7,278e annuel 2025 p. 599 ligne 6640,
+2025-04-11,vente,1001,15000,8,278e annuel 2025 p. 844 ligne 3940,
+2025-04-17,achat,50001,100000,5,278e annuel 2025 p. 263 ligne 27,
+2025-05-05,achat,1001,15000,8,278e annuel 2025 p. 731 ligne 416,
+2025-05-06,achat,1000001,5000000,6,278e annuel 2025 p. 323 ligne 224,
+2025-05-12,achat,1001,15000,8,278e annuel 2025 p. 770 ligne 1626,
+2025-05-15,achat,15001,50000,5,278e annuel 2025 p. 265 ligne 87,
+2025-05-15,achat,500001,1000000,6,278e annuel 2025 p. 329 ligne 391,
+2025-05-19,achat,100001,250000,7,278e annuel 2025 p. 596 ligne 6535,
+2025-05-23,achat,15001,50000,8,278e annuel 2025 p. 718 ligne 6,
+2025-05-23,achat,15001,50000,8,278e annuel 2025 p. 766 ligne 1505,
+2025-05-28,achat,500001,1000000,6,278e annuel 2025 p. 334 ligne 574,
+2025-05-29,achat,100001,250000,7,278e annuel 2025 p. 596 ligne 6562,
+2025-06-02,achat,250001,500000,6,278e annuel 2025 p. 340 ligne 746,
+2025-06-05,vente,1001,15000,8,278e annuel 2025 p. 753 ligne 1096,
+2025-06-05,vente,15001,50000,7,278e annuel 2025 p. 696 ligne 9636,
+2025-06-13,achat,50001,100000,5,278e annuel 2025 p. 263 ligne 18,
+2025-07-01,achat,1000001,5000000,6,278e annuel 2025 p. 349 ligne 1037,
+2025-07-15,achat,100001,250000,5,278e annuel 2025 p. 263 ligne 13,
+2025-07-23,achat,1000001,5000000,6,278e annuel 2025 p. 358 ligne 1317,
+2025-08-04,achat,15001,50000,8,278e annuel 2025 p. 717 ligne 1,
+2025-08-04,achat,50001,100000,8,278e annuel 2025 p. 766 ligne 1495,
+2025-08-07,vente,1001,15000,8,278e annuel 2025 p. 756 ligne 1199,
+2025-08-14,vente,1001,15000,8,278e annuel 2025 p. 843 ligne 3905,
+2025-08-15,achat,100001,250000,5,278e annuel 2025 p. 263 ligne 12,
+2025-08-18,achat,5000001,25000000,6,278e annuel 2025 p. 368 ligne 1627,
+2025-08-27,achat,1000001,5000000,7,278e annuel 2025 p. 592 ligne 6430,
+2025-08-29,achat,500001,1000000,7,278e annuel 2025 p. 592 ligne 6441,
+2025-09-23,achat,1000001,5000000,1,278e annuel 2025 p. 168 ligne 293,
+2025-09-24,achat,15001,50000,1,278e annuel 2025 p. 173 ligne 440,
+2025-09-26,achat,500001,1000000,2,278e annuel 2025 p. 219 ligne 118,
+2025-09-26,achat,500001,1000000,3,278e annuel 2025 p. 231 ligne 118,exclu du calcul : compte n° 3 : transactions identiques au compte n° 2 alors que le compte n° 3 déclare moins de 1 001 $ de Nvidia au 31/12/2025
+2025-10-06,achat,15001,50000,2,278e annuel 2025 p. 221 ligne 181,
+2025-10-06,achat,15001,50000,3,278e annuel 2025 p. 233 ligne 181,exclu du calcul : compte n° 3 : transactions identiques au compte n° 2 alors que le compte n° 3 déclare moins de 1 001 $ de Nvidia au 31/12/2025
+2025-10-09,vente,15001,50000,7,278e annuel 2025 p. 706 ligne 9946,
+2025-10-10,achat,1001,15000,1,278e annuel 2025 p. 177 ligne 564,
+2025-10-15,achat,50001,100000,5,278e annuel 2025 p. 264 ligne 37,
+2025-10-16,vente,250001,500000,7,278e annuel 2025 p. 717 ligne 10311,
+2025-10-31,achat,15001,50000,4,278e annuel 2025 p. 246 ligne 204,
+2025-11-03,achat,100001,250000,4,278e annuel 2025 p. 252 ligne 399,
+2025-11-05,achat,250001,500000,1,278e annuel 2025 p. 188 ligne 911,
+2025-11-14,achat,50001,100000,5,278e annuel 2025 p. 264 ligne 33,
+2025-11-18,vente,50001,100000,1,278e annuel 2025 p. 214 ligne 1723,
+2025-11-21,achat,1001,15000,5,278e annuel 2025 p. 277 ligne 453,
+2025-12-04,vente,500001,1000000,4,278e annuel 2025 p. 253 ligne 442,
+2025-12-09,achat,250001,500000,2,278e annuel 2025 p. 227 ligne 362,
+2025-12-09,achat,250001,500000,3,278e annuel 2025 p. 239 ligne 362,exclu du calcul : compte n° 3 : transactions identiques au compte n° 2 alors que le compte n° 3 déclare moins de 1 001 $ de Nvidia au 31/12/2025
+2025-12-11,achat,50001,100000,7,278e annuel 2025 p. 612 ligne 7060,
+2025-12-12,achat,250001,500000,1,278e annuel 2025 p. 196 ligne 1148,
+2025-12-17,achat,500001,1000000,1,278e annuel 2025 p. 203 ligne 1367,
+2025-12-23,vente,50001,100000,5,278e annuel 2025 p. 315 ligne 1633,
+2026-01-06,achat,500001,1000000,non indiqué,278-T 2026,vérifié sur le PDF OGE
+2026-01-23,achat,15001,50000,non indiqué,278-T 2026,vérifié sur le PDF OGE
+2026-02-10,achat,1000001,5000000,non indiqué,278-T 2026,vérifié sur le PDF OGE
+2026-02-12,achat,50001,100000,non indiqué,278-T 2026,vérifié sur le PDF OGE
+2026-02-19,achat,1001,15000,non indiqué,278-T 2026,vérifié sur le PDF OGE
+2026-02-23,achat,1001,15000,non indiqué,278-T 2026,vérifié sur le PDF OGE
+2026-03-02,vente,500001,1000000,non indiqué,278-T 2026,vérifié sur le PDF OGE
+2026-03-06,vente,250001,500000,non indiqué,278-T 2026,vérifié sur le PDF OGE
+2026-03-17,achat,100001,250000,non indiqué,278-T 2026,vérifié sur le PDF OGE
+2026-03-17,achat,50001,100000,non indiqué,278-T 2026,vérifié sur le PDF OGE
+2026-03-17,vente,500001,1000000,non indiqué,278-T 2026,vérifié sur le PDF OGE
+2026-03-18,vente,50001,100000,non indiqué,278-T 2026,vérifié sur le PDF OGE
+2026-03-23,achat,50001,100000,non indiqué,278-T 2026,vérifié sur le PDF OGE
+2026-03-26,vente,1001,15000,non indiqué,278-T 2026,vérifié sur le PDF OGE
+2026-03-27,vente,500001,1000000,non indiqué,278-T 2026,vérifié sur le PDF OGE (Kadoa indique à tort le 17 mars)
+2026-04-09,achat,1000001,5000000,non indiqué,278-T 2026,vérifié sur le PDF OGE
+2026-04-10,achat,15001,50000,non indiqué,278-T 2026,vérifié sur le PDF OGE
+2026-04-15,achat,100001,250000,non indiqué,278-T 2026,vérifié sur le PDF OGE
+2026-04-17,vente,1000001,5000000,non indiqué,278-T 2026,vérifié sur le PDF OGE
+2026-04-27,achat,100001,250000,non indiqué,278-T 2026,vérifié sur le PDF OGE
+2026-04-27,achat,500001,1000000,non indiqué,278-T 2026,vérifié sur le PDF OGE
+2026-05-15,achat,15001,50000,non indiqué,278-T 2026,vérifié sur le PDF OGE
+2026-05-18,vente,500001,1000000,non indiqué,278-T 2026,vérifié sur le PDF OGE
+2026-05-21,achat,100001,250000,non indiqué,278-T 2026,vérifié sur le PDF OGE
+2026-06-12,vente,100001,250000,non indiqué,278-T 2026,vérifié visuellement sur le PDF OGE (scan sans texte)
+2026-06-15,achat,100001,250000,non indiqué,278-T 2026,vérifié visuellement sur le PDF OGE (scan sans texte)
+2026-06-16,achat,1001,15000,non indiqué,278-T 2026,vérifié visuellement sur le PDF OGE (scan sans texte)
+2026-06-23,vente,15001,50000,non indiqué,278-T 2026,vérifié visuellement sur le PDF OGE (scan sans texte)
+2026-06-24,vente,15001,50000,non indiqué,278-T 2026,vérifié visuellement sur le PDF OGE (scan sans texte)
+2026-07-17,vente,1001,15000,non indiqué,278-T 2026,vérifié sur le PDF OGE
+2026-07-17,vente,500001,1000000,non indiqué,278-T 2026,vérifié sur le PDF OGE
+2026-07-20,achat,500001,1000000,non indiqué,278-T 2026,vérifié sur le PDF OGE
+2026-08-03,achat,250001,500000,non indiqué,278-T 2026,vérifié sur le PDF OGE
+2026-08-10,achat,1001,15000,non indiqué,278-T 2026,vérifié sur le PDF OGE
+2026-08-17,achat,500001,1000000,non indiqué,278-T 2026,vérifié sur le PDF OGE
+2026-08-21,vente,500001,1000000,non indiqué,278-T 2026,vérifié sur le PDF OGE
+2026-08-24,achat,1001,15000,non indiqué,278-T 2026,vérifié visuellement sur le PDF OGE
+2026-08-26,achat,15001,50000,non indiqué,278-T 2026,vérifié visuellement sur le PDF OGE
+2026-09-02,achat,100001,250000,non indiqué,278-T 2026,vérifié sur le PDF OGE
+2026-09-02,achat,50001,100000,non indiqué,278-T 2026,vérifié sur le PDF OGE
+2026-09-09,achat,1001,15000,non indiqué,278-T 2026,vérifié sur le PDF OGE
+2026-09-10,achat,1001,15000,non indiqué,278-T 2026,vérifié sur le PDF OGE
+2026-09-24,vente,1001,15000,non indiqué,278-T 2026,vérifié sur le PDF OGE
