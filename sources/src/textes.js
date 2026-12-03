@@ -2,7 +2,7 @@
 export const LANGUES = {
   fr: {
     html: 'fr',
-    titre: 'En 2025, la valeur des actions Nvidia détenues par Donald Trump a été multipliée par au moins neuf',
+    titre: 'Depuis son retour au pouvoir, la valeur des actions Nvidia détenues par Trump a été multipliée par au moins sept',
     chapo: 'Fourchette des valeurs possibles des actions Nvidia détenues par les comptes du président américain, d’après ses déclarations financières, en millions de dollars',
     cle: ['Fourchette de valeur possible', 'Valeur déclarée au 31 décembre', 'Transactions pas encore déclarées'],
     mois: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'],
@@ -27,7 +27,7 @@ export const LANGUES = {
   },
   es: {
     html: 'es',
-    titre: 'En 2025, el valor de las acciones de Nvidia en poder de Donald Trump se multiplicó al menos por nueve',
+    titre: 'Desde su regreso al poder, el valor de las acciones de Nvidia en poder de Trump se ha multiplicado al menos por siete',
     chapo: 'Horquilla de los valores posibles de las acciones de Nvidia en poder de las cuentas del presidente estadounidense, según sus declaraciones financieras, en millones de dólares',
     cle: ['Horquilla de valor posible', 'Valor declarado a 31 de diciembre', 'Operaciones aún no declaradas'],
     mois: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
@@ -52,7 +52,7 @@ export const LANGUES = {
   },
   it: {
     html: 'it',
-    titre: 'Nel 2025 il valore delle azioni Nvidia detenute da Donald Trump si è moltiplicato almeno per nove',
+    titre: 'Dal suo ritorno al potere, il valore delle azioni Nvidia detenute da Trump si è moltiplicato almeno per sette',
     chapo: 'Forbice dei valori possibili delle azioni Nvidia detenute dai conti del presidente americano, secondo le sue dichiarazioni finanziarie, in milioni di dollari',
     cle: ['Forbice di valore possibile', 'Valore dichiarato al 31 dicembre', 'Operazioni non ancora dichiarate'],
     mois: ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'],
