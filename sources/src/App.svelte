@@ -93,13 +93,19 @@
     return ctx.measureText(txt).width;
   }
   const PAD = 8;
+  // largeur de la date la plus longue : la fourchette ne bouge pas quand la date change
+  $: largeurDate = (polices, Math.ceil(Math.max(...P.map((q) => { const x = jour(q.d);
+    if (typeof document === 'undefined') return 200;
+    ctx = ctx || document.createElement('canvas').getContext('2d');
+    ctx.font = `700 ${etroit ? 20 : 22}px Sanomat, Georgia, serif`;
+    return ctx.measureText(T.date(x.getUTCDate(), T.mois[x.getUTCMonth()], x.getUTCFullYear())).width; }))) + 2);
   $: evts = (polices, placer(EVTS.filter((e) => !etroit || e.a), W, X, etroit));
   function placer(liste, W, X, etroit) {
     const out = [];
     // étiquettes à droite de leur filet placées de gauche à droite,
     // étiquettes à gauche de leur filet (bord droit) placées de droite à gauche
     const prep = liste.map((e) => {
-      const x = X(e.t), txt = etroit ? T.evtsCourts[e.i] : e.l;
+      const x = X(e.t), txt = e.l;
       const w = largeur(txt, e.a);
       const fin = x + 4 + w > W - 2;          // trop près du bord droit : texte à gauche du filet
       return { e, x, txt, fin, x0: fin ? x - 4 - w : x + 4, x1: fin ? x - 4 : x + 4 + w };
@@ -156,7 +162,7 @@
 
   <div class="repere" class:cache={anime} aria-live="polite">
     <div class="quand">
-      <span class="jour">{dateLongue(p.d)}</span>
+      <span class="jour" style="min-width:{etroit ? 0 : largeurDate}px">{dateLongue(p.d)}</span>
       <span class="net">{T.fourchette(dec(p.lo), dec(p.hi))}</span>
     </div>
   </div>
@@ -242,7 +248,8 @@
   .cle svg{flex:none;display:block}
 
   .repere{display:flex;flex-direction:column;gap:2px;margin-bottom:-6px;min-height:30px}
-  .quand{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+  .quand{display:flex;flex-wrap:nowrap;align-items:baseline;gap:2px 14px}
+  .jour,.net{white-space:nowrap}
   .jour{font-family:var(--titre);font-weight:700;font-size:22px;line-height:1.2}
   .repere.cache{visibility:hidden}
   .net{font-size:14.5px;font-weight:600;color:var(--bleu);font-variant-numeric:tabular-nums}
@@ -287,6 +294,7 @@
     .bloc{gap:12px}
     .chapo{font-size:14px}
     .cle{gap:5px 14px;font-size:12px}
+    .quand{flex-direction:column;align-items:flex-start;gap:0}
     .jour{font-size:20px}
     .net{font-size:13.5px}
     .repere{min-height:44px}
