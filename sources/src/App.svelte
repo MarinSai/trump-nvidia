@@ -13,7 +13,7 @@
   const T0 = jour('2024-12-20').getTime(), T1 = jour('2026-12-10').getTime();
   const YMAX = 100;
 
-  // événements annotés : r = rangée d'étiquette (0 en haut), a = épisode Huang (rouge gras), ac = rouge simple
+  // événements annotés : r = rangée d'étiquette (0 en haut), a = épisode Huang (gras), ac = épisode Huang (simple) ; les rangées sont recalculées automatiquement
   const EVTS = [
     { d: '2025-08-11', r: 0 },
     { d: '2025-12-08', r: 1 },
@@ -63,8 +63,10 @@
   $: etroit = cw > 0 && cw < 600;
   $: W = cw || 700;
   $: H = Math.round(etroit ? W * 1.05 : W * 0.56);
-  $: m = { l: etroit ? 28 : 36, r: etroit ? 6 : 10, t: etroit ? 46 : 66, b: 26 };
-  $: X = (t) => m.l + ((t - T0) / (T1 - T0)) * (W - m.l - m.r);
+  $: ml = etroit ? 28 : 36;
+  $: mr = etroit ? 6 : 10;
+  $: m = { l: ml, r: mr, t: 18 * nRangs + 12, b: 26 };
+  $: X = (t) => ml + ((t - T0) / (T1 - T0)) * (W - ml - mr);
   $: Y = (v) => H - m.b - (v / YMAX) * (H - m.t - m.b);
 
   $: haut = P.map((p) => `${X(p.t).toFixed(1)},${Y(p.hi).toFixed(1)}`).join(' ');
@@ -76,14 +78,49 @@
   $: reperes = (etroit ? ['2025-01-01', '2025-07-01', '2026-01-01', '2026-07-01'] : ['2025-01-01', '2025-04-01', '2025-07-01', '2025-10-01', '2026-01-01', '2026-04-01', '2026-07-01', '2026-10-01'])
     .map((s) => { const x = jour(s); return { x: X(x.getTime()), l: x.getUTCMonth() === 0 ? String(x.getUTCFullYear()) : T.moisCourts[x.getUTCMonth()] }; });
 
-  // rangées d'étiquettes au-dessus du graphique
-  $: rangY = etroit ? [12, 12, 30] : [12, 30, 48];
-  $: evts = EVTS.filter((e) => !etroit || e.a).map((e) => {
-    const x = X(e.t);
-    const fin = x > W * 0.7;
-    const r = etroit ? (e.i === 5 ? 0 : 2) : e.r;
-    return { ...e, x, y: rangY[r], fin, txt: etroit ? T.evtsCourts[e.i] : e.l };
-  });
+  /* ------------------------------------------------------------------
+     Étiquettes des événements : largeur mesurée avec la vraie police,
+     puis placement automatique sur la première rangée libre (de haut en bas),
+     sans chevauchement d'étiquettes ni filet qui traverse une étiquette.
+     ------------------------------------------------------------------ */
+  let polices = 0;
+  onMount(() => { document.fonts && document.fonts.ready.then(() => (polices += 1)); });
+  let ctx;
+  function largeur(txt, fort) {
+    if (typeof document === 'undefined') return txt.length * 6.5;
+    ctx = ctx || document.createElement('canvas').getContext('2d');
+    ctx.font = fort ? '700 13px Sanomat, Georgia, serif' : '400 12px National, Arial, sans-serif';
+    return ctx.measureText(txt).width;
+  }
+  const PAD = 8;
+  $: evts = (polices, placer(EVTS.filter((e) => !etroit || e.a), W, X, etroit));
+  function placer(liste, W, X, etroit) {
+    const out = [];
+    // étiquettes à droite de leur filet placées de gauche à droite,
+    // étiquettes à gauche de leur filet (bord droit) placées de droite à gauche
+    const prep = liste.map((e) => {
+      const x = X(e.t), txt = etroit ? T.evtsCourts[e.i] : e.l;
+      const w = largeur(txt, e.a);
+      const fin = x + 4 + w > W - 2;          // trop près du bord droit : texte à gauche du filet
+      return { e, x, txt, fin, x0: fin ? x - 4 - w : x + 4, x1: fin ? x - 4 : x + 4 + w };
+    });
+    const ordre = [...prep.filter((q) => !q.fin).sort((a, b) => a.x - b.x), ...prep.filter((q) => q.fin).sort((a, b) => b.x - a.x)];
+    for (const { e, x, txt, fin, x0, x1 } of ordre) {
+      const libre = (r, strict) => out.every((o) => {
+        if (o.r === r && x0 < o.x1 + PAD && o.x0 < x1 + PAD) return false;        // même rangée : chevauchement
+        if (strict && o.r > r && x > o.x0 - 3 && x < o.x1 + 3) return false;       // mon filet traverserait une étiquette plus basse
+        if (strict && o.r < r && o.x > x0 - 3 && o.x < x1 + 3) return false;       // un filet plus haut traverserait mon étiquette
+        return true;
+      });
+      // d'abord sans aucun croisement ; sinon on tolère qu'un filet passe derrière l'étiquette (halo blanc)
+      let r = [0, 1, 2, 3].find((q) => libre(q, true));
+      if (r === undefined) r = [0, 1, 2, 3, 4, 5].find((q) => libre(q, false)) ?? 5;
+      out.push({ ...e, x, x0, x1, r, fin, txt });
+    }
+    out.sort((a, b) => a.t - b.t);
+    return out.map((o) => ({ ...o, y: 12 + 18 * o.r }));
+  }
+  $: nRangs = Math.max(1, ...evts.map((e) => e.r + 1));
 
   $: ancres = D.ancres.map(([d, lo, hi]) => ({ x: X(jour(d).getTime()), y0: Y(lo), y1: Y(hi) }));
 
@@ -112,12 +149,12 @@
   </div>
 
   <ul class="cle" aria-label="Clé de lecture">
-    <li><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><rect x="1.5" y="1.5" width="15" height="11" rx="2" fill="rgba(221,32,60,.15)" stroke="#dd203c" stroke-width="1.3"/></svg>{T.cle[0]}</li>
+    <li><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><rect x="1.5" y="1.5" width="15" height="11" rx="2" fill="#afc8eb" stroke="#4076cf" stroke-width="1.3"/></svg>{T.cle[0]}</li>
     <li><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><path d="M5 1.5h8M9 1.5v11M5 12.5h8" stroke="#141414" stroke-width="1.4" fill="none"/></svg>{T.cle[1]}</li>
-    <li><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><defs><pattern id="cleh" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="4" stroke="#8a8a8f" stroke-width="1.2"/></pattern></defs><rect x="1" y="1" width="16" height="12" rx="2" fill="url(#cleh)"/></svg>{T.cle[2]}</li>
+    <li><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><defs><pattern id="cleh" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="4" stroke="#b4b2aa" stroke-width="1.4"/></pattern></defs><rect x="1" y="1" width="16" height="12" rx="2" fill="url(#cleh)"/></svg>{T.cle[2]}</li>
   </ul>
 
-  <div class="repere" aria-live="polite">
+  <div class="repere" class:cache={anime} aria-live="polite">
     <div class="quand">
       <span class="jour">{dateLongue(p.d)}</span>
       <span class="net">{T.fourchette(dec(p.lo), dec(p.hi))}</span>
@@ -128,7 +165,7 @@
     <svg width={W} height={H} viewBox="0 0 {W} {H}" role="img" aria-label={T.aria}>
       <defs>
         <clipPath id="devoile"><rect x="0" y="0" width={Math.max(0, xRev + 1)} height={H} /></clipPath>
-        <pattern id="hachures" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#8a8a8f" stroke-width="1" opacity=".55"/></pattern>
+        <pattern id="hachures" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#b4b2aa" stroke-width="1.2"/></pattern>
       </defs>
 
       <!-- grille et axes -->
@@ -195,7 +232,7 @@
 </div>
 
 <style>
-  .bloc{max-width:1040px;margin:0 auto;padding:6px var(--marge) 10px;display:flex;flex-direction:column;gap:14px}
+  .bloc{--bleu:#4076cf;max-width:1040px;margin:0 auto;padding:6px var(--marge) 10px;display:flex;flex-direction:column;gap:14px}
   .tete{display:flex;flex-direction:column;gap:6px}
   h1{font-family:var(--titre);font-weight:700;font-size:clamp(21px,3.3vw,28px);line-height:1.16;text-wrap:balance}
   .chapo{font-size:15px;line-height:1.4;color:var(--gris);max-width:70ch}
@@ -207,25 +244,26 @@
   .repere{display:flex;flex-direction:column;gap:2px;margin-bottom:-6px;min-height:30px}
   .quand{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
   .jour{font-family:var(--titre);font-weight:700;font-size:22px;line-height:1.2}
-  .net{font-size:14.5px;font-weight:600;color:var(--rouge);font-variant-numeric:tabular-nums}
+  .repere.cache{visibility:hidden}
+  .net{font-size:14.5px;font-weight:600;color:var(--bleu);font-variant-numeric:tabular-nums}
 
   .scene{position:relative;line-height:0}
   .scene svg{display:block;width:100%;height:auto;overflow:visible}
   .zone{cursor:crosshair;touch-action:pan-y}
 
-  .grille{stroke:var(--filet);stroke-width:1}
-  .grille.zero{stroke:#9a9a9e}
+  .grille{stroke:#e7e7e7;stroke-width:1}
+  .grille.zero{stroke:#2e2e2e}
   .tic{stroke:#9a9a9e}
   .axe{font-family:var(--texte);font-size:11.5px;fill:#6e6e73;font-variant-numeric:tabular-nums}
 
-  .aire{fill:rgba(221,32,60,.15)}
-  .bord{fill:none;stroke:var(--rouge);stroke-width:1.6;stroke-linejoin:round}
+  .aire{fill:#afc8eb;fill-opacity:.75}
+  .bord{fill:none;stroke:var(--bleu);stroke-width:1.6;stroke-linejoin:round}
 
-  .evt{stroke:#6e6e73;stroke-width:1;stroke-dasharray:2 3}
-  .evt.huang{stroke:var(--rouge-sombre)}
+  .evt{stroke:#9a9a9e;stroke-width:1;stroke-dasharray:2 3}
+  .evt.huang{stroke:#2e2e2e}
   .evt.plein{stroke-dasharray:none}
-  .evt-txt{font-family:var(--texte);font-size:12px;fill:#3b3b40}
-  .evt-txt.huang{fill:var(--rouge-sombre)}
+  .evt-txt{font-family:var(--texte);font-size:12px;fill:#3b3b40;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+  .evt-txt.huang{fill:var(--encre)}
   .evt-txt.fort{font-family:var(--titre);font-weight:700;font-size:13px}
 
   .ancre{fill:none;stroke:var(--encre);stroke-width:1.6}
@@ -233,7 +271,7 @@
   .filet.fond{stroke:#fff;stroke-opacity:.85;stroke-width:3}
   .bout{fill:#141414;stroke:#fff;stroke-width:1.2}
   .note-titre{font-family:var(--titre);font-weight:700;font-size:14px;fill:var(--encre);paint-order:stroke;stroke:#fff;stroke-width:3;stroke-linejoin:round}
-  .note-chiffre{font-family:var(--texte);font-weight:600;font-size:13px;fill:var(--rouge);paint-order:stroke;stroke:#fff;stroke-width:3;stroke-linejoin:round}
+  .note-chiffre{font-family:var(--texte);font-weight:600;font-size:13px;fill:var(--bleu);paint-order:stroke;stroke:#fff;stroke-width:3;stroke-linejoin:round}
   .note-texte{font-family:var(--texte);font-size:12px;fill:#3b3b40;paint-order:stroke;stroke:#fff;stroke-width:3;stroke-linejoin:round}
 
   .curseur{stroke:#141414;stroke-width:1;opacity:.55;pointer-events:none}
@@ -241,7 +279,7 @@
   .apparait{opacity:0;transition:opacity .35s ease-out}
   .apparait.visible{opacity:1}
   @media (prefers-reduced-motion:reduce){ .apparait{transition:none} }
-  .pt{fill:#fff;stroke:var(--rouge);stroke-width:2;pointer-events:none}
+  .pt{fill:#fff;stroke:var(--bleu);stroke-width:2;pointer-events:none}
 
   .source{font-size:12px;line-height:1.45;color:var(--gris);border-top:1px solid var(--filet);padding-top:10px;display:flex;flex-direction:column;gap:4px}
 
