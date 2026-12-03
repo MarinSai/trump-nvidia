@@ -6,6 +6,7 @@
 - Textes : `src/textes.js` (fr, es, it).
 - Graphique : `src/App.svelte` (événements annotés : tableau `EVTS`).
 - Données du graphique : `src/data.json` (date, borne basse et borne haute en millions de dollars, cours de clôture).
+- Animation d'apparition (4,5 s, une seule fois, à l'entrée à l'écran) : `DUREE` dans `src/App.svelte`. `?t=2.5` dans l'adresse fige l'animation à 2,5 s.
 
 ## Données (`donnees/`)
 - `trades_2025.tsv` : transactions Nvidia de 2025 relevées dans le rapport annuel 278e (exercice 2025, reçu par l'OGE le 30 juin 2026), avec page, ligne et compte. Les trois lignes du compte n° 3 reprennent à l'identique celles du compte n° 2 alors que ce compte déclare moins de 1 001 $ de Nvidia au 31 décembre 2025 : elles sont exclues du calcul.

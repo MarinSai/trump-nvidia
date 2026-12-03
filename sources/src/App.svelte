@@ -1,4 +1,5 @@
 <script>
+  import { onMount } from 'svelte';
   import D from './data.json';
   import { T, dec } from './textes.js';
 
@@ -14,9 +15,8 @@
 
   // événements annotés : r = rangée d'étiquette (0 en haut), a = épisode Huang (rouge gras), ac = rouge simple
   const EVTS = [
-    { d: '2025-05-13', r: 0 },
-    { d: '2025-08-11', r: 1 },
-    { d: '2025-12-08', r: 2 },
+    { d: '2025-08-11', r: 0 },
+    { d: '2025-12-08', r: 1 },
     { d: '2026-05-18', r: 0 },
     { d: '2026-11-12', r: 2, a: 1 },
     { d: '2026-11-17', r: 1, ac: 1 },
@@ -27,6 +27,39 @@
 
   let cw = 0;
   let survol = null; // indice du jour survolé, null = dernier jour
+
+  /* ------------------------------------------------------------------
+     Animation d'apparition : la fourchette se déroule de gauche à droite
+     à vitesse constante (DUREE secondes), une seule fois, quand le graphique
+     entre à l'écran ; puis elle reste figée. ?t=2.5 fige l'animation à 2,5 s.
+     ------------------------------------------------------------------ */
+  const DUREE = 4.5;
+  let prog = 0;            // 0 → 1
+  let anime = true;        // vrai tant que l'animation n'est pas finie
+  let scene;
+  const lisse = (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+  onMount(() => {
+    const q = new URLSearchParams(location.search).get('t');
+    if (q !== null) { prog = Math.min(1, Math.max(0, +q / DUREE)); anime = prog < 1; return; }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { prog = 1; anime = false; return; }
+    let raf, t0;
+    const pas = (now) => {
+      if (t0 == null) t0 = now;
+      const u = Math.min(1, (now - t0) / (DUREE * 1000));
+      prog = lisse(u);
+      if (u < 1) raf = requestAnimationFrame(pas); else anime = false;
+    };
+    const io = new IntersectionObserver((ent) => {
+      if (ent.some((e) => e.isIntersecting)) { io.disconnect(); raf = requestAnimationFrame(pas); }
+    }, { threshold: 0.35 });
+    io.observe(scene);
+    return () => { io.disconnect(); cancelAnimationFrame(raf); };
+  });
+  // instant atteint par le déroulé
+  $: tRev = P[0].t + prog * (P[P.length - 1].t - P[0].t);
+  $: kRev = (() => { let i = 0; while (i < P.length - 1 && P[i + 1].t <= tRev) i++; return i; })();
+  $: xRev = X(tRev);
+  const T25 = jour(D.ancres[1][0]).getTime(); // 31 décembre 2025
   $: etroit = cw > 0 && cw < 600;
   $: W = cw || 700;
   $: H = Math.round(etroit ? W * 1.05 : W * 0.56);
@@ -48,7 +81,7 @@
   $: evts = EVTS.filter((e) => !etroit || e.a).map((e) => {
     const x = X(e.t);
     const fin = x > W * 0.7;
-    const r = etroit ? (e.i === 6 ? 0 : 2) : e.r;
+    const r = etroit ? (e.i === 5 ? 0 : 2) : e.r;
     return { ...e, x, y: rangY[r], fin, txt: etroit ? T.evtsCourts[e.i] : e.l };
   });
 
@@ -57,7 +90,7 @@
   // encadré « fin 2024 » : texte dans le vide en haut à gauche, filet coudé vers la barre
   $: note = { x: X(jour('2025-02-10').getTime()), y: Y(etroit ? 40 : 34) };
 
-  $: k = survol == null ? P.length - 1 : survol;
+  $: k = anime ? kRev : (survol == null ? P.length - 1 : survol);
   $: p = P[k];
   $: xS = X(p.t);
 
@@ -67,7 +100,7 @@
     const t = T0 + ((px - m.l) / (W - m.l - m.r)) * (T1 - T0);
     let best = 0, bd = Infinity;
     for (let i = 0; i < P.length; i++) { const dd = Math.abs(P[i].t - t); if (dd < bd) { bd = dd; best = i; } }
-    survol = best;
+    if (!anime) survol = best;
   }
   const quitter = () => (survol = null);
 </script>
@@ -89,12 +122,12 @@
       <span class="jour">{dateLongue(p.d)}</span>
       <span class="net">{T.fourchette(dec(p.lo), dec(p.hi))}</span>
     </div>
-    <p class="suppose" class:cache={p.d <= DERNIERE}>{T.suppose}</p>
   </div>
 
-  <div class="scene" bind:clientWidth={cw}>
+  <div class="scene" bind:clientWidth={cw} bind:this={scene}>
     <svg width={W} height={H} viewBox="0 0 {W} {H}" role="img" aria-label={T.aria}>
       <defs>
+        <clipPath id="devoile"><rect x="0" y="0" width={Math.max(0, xRev + 1)} height={H} /></clipPath>
         <pattern id="hachures" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#8a8a8f" stroke-width="1" opacity=".55"/></pattern>
       </defs>
 
@@ -110,25 +143,29 @@
       {/each}
 
       <!-- période sans transactions déclarées -->
-      <rect x={xDer} y={m.t} width={Math.max(0, xFin - xDer)} height={H - m.t - m.b} fill="url(#hachures)" />
+      <rect x={xDer} y={m.t} width={Math.max(0, xFin - xDer)} height={H - m.t - m.b} fill="url(#hachures)" clip-path="url(#devoile)" />
 
       <!-- événements -->
       {#each evts as e}
+        <g class="apparait" class:visible={tRev >= e.t}>
         <line x1={e.x} x2={e.x} y1={e.y + 5} y2={H - m.b} class="evt" class:huang={e.a || e.ac} class:plein={e.a} />
         <text x={e.x + (e.fin ? -4 : 4)} y={e.y} text-anchor={e.fin ? 'end' : 'start'} class="evt-txt" class:huang={e.a || e.ac} class:fort={e.a}>{e.txt}</text>
+        </g>
       {/each}
 
       <!-- fourchette -->
-      <polygon points="{haut} {bas}" class="aire" />
-      <polyline points={haut} class="bord" />
-      <polyline points={bas} class="bord" />
+      <g clip-path="url(#devoile)">
+        <polygon points="{haut} {bas}" class="aire" />
+        <polyline points={haut} class="bord" />
+        <polyline points={bas} class="bord" />
+      </g>
 
       <!-- valeurs déclarées au 31 décembre -->
-      {#each ancres as a}
-        <path d="M{a.x - 5},{a.y1}h10M{a.x},{a.y1}V{a.y0}M{a.x - 5},{a.y0}h10" class="ancre" />
+      {#each ancres as a, i}
+        <path class:apparait={i > 0} class:visible={i === 0 || tRev >= T25} d="M{a.x - 5},{a.y1}h10M{a.x},{a.y1}V{a.y0}M{a.x - 5},{a.y0}h10" class="ancre" />
       {/each}
       {#if !etroit}
-        <text x={ancres[1].x + 8} y={ancres[1].y0 + 4} class="note-texte">{T.fin2025}</text>
+        <text x={ancres[1].x + 8} y={ancres[1].y0 + 4} class="note-texte apparait" class:visible={tRev >= T25}>{T.fin2025}</text>
       {/if}
 
       <!-- encadré fin 2024 -->
@@ -140,9 +177,11 @@
       <text x={note.x} y={note.y + 19} class="note-texte">{T.fin2024[2]}</text>
 
       <!-- curseur -->
-      <line x1={xS} x2={xS} y1={m.t} y2={H - m.b} class="curseur" />
-      <circle cx={xS} cy={Y(p.hi)} r="4" class="pt" />
-      <circle cx={xS} cy={Y(p.lo)} r="4" class="pt" />
+      <line x1={xS} x2={xS} y1={m.t} y2={H - m.b} class="curseur" class:cache={prog === 0} />
+      {#if prog > 0}
+        <circle cx={xS} cy={Y(p.hi)} r="4" class="pt" />
+        <circle cx={xS} cy={Y(p.lo)} r="4" class="pt" />
+      {/if}
 
       <rect x={m.l} y={m.t} width={W - m.l - m.r} height={H - m.t - m.b} fill="transparent" class="zone"
             on:pointermove={bouger} on:pointerdown={bouger} on:pointerleave={quitter} />
@@ -165,12 +204,10 @@
   .cle li{display:flex;align-items:center;gap:6px;white-space:nowrap}
   .cle svg{flex:none;display:block}
 
-  .repere{display:flex;flex-direction:column;gap:2px;margin-bottom:-6px;min-height:52px}
+  .repere{display:flex;flex-direction:column;gap:2px;margin-bottom:-6px;min-height:30px}
   .quand{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
   .jour{font-family:var(--titre);font-weight:700;font-size:22px;line-height:1.2}
   .net{font-size:14.5px;font-weight:600;color:var(--rouge);font-variant-numeric:tabular-nums}
-  .suppose{font-size:12px;line-height:1.35;color:var(--gris)}
-  .suppose.cache{visibility:hidden}
 
   .scene{position:relative;line-height:0}
   .scene svg{display:block;width:100%;height:auto;overflow:visible}
@@ -200,6 +237,10 @@
   .note-texte{font-family:var(--texte);font-size:12px;fill:#3b3b40;paint-order:stroke;stroke:#fff;stroke-width:3;stroke-linejoin:round}
 
   .curseur{stroke:#141414;stroke-width:1;opacity:.55;pointer-events:none}
+  .curseur.cache{opacity:0}
+  .apparait{opacity:0;transition:opacity .35s ease-out}
+  .apparait.visible{opacity:1}
+  @media (prefers-reduced-motion:reduce){ .apparait{transition:none} }
   .pt{fill:#fff;stroke:var(--rouge);stroke-width:2;pointer-events:none}
 
   .source{font-size:12px;line-height:1.45;color:var(--gris);border-top:1px solid var(--filet);padding-top:10px;display:flex;flex-direction:column;gap:4px}
@@ -210,6 +251,6 @@
     .cle{gap:5px 14px;font-size:12px}
     .jour{font-size:20px}
     .net{font-size:13.5px}
-    .repere{min-height:64px}
+    .repere{min-height:44px}
   }
 </style>
